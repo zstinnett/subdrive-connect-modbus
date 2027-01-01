@@ -109,6 +109,13 @@ def scan(dev):
         print('nothing answered: check A/B (try swapping), the port, and that the drive is on')
 
 
+def board_version(first, second):
+    """Decode major/minor and patch/optional board ID from two holding registers."""
+    version = '%d.%d.%d' % (first & 255, first >> 8, second & 255)
+    board = second >> 8
+    return version + '.' + chr(board) if 65 <= board <= 90 else version
+
+
 def dump(dev, slave, baud, parity):
     p = Port(dev, baud, parity)
     live, err = p.read(slave, 3, 2000, 30)
@@ -133,7 +140,8 @@ def dump(dev, slave, baud, parity):
         ('Motor on-time (2024)', '%d s (%.1f h)' % (u32(2024), u32(2024) / 3600)),
         ('System pressure (2026)', '%.2f psi' % (s16(r(2026)) / 100)),
         ('Cut-in pressure (2027)', '%.2f psi' % (r(2027) / 100)),
-        ('Board firmware (2011/2013)', '%d.%d / %d.%d' % (r(2011) >> 8, r(2011) & 255, r(2013) >> 8, r(2013) & 255)),
+        ('Power firmware (2011-2012)', board_version(r(2011), r(2012))),
+        ('Display firmware (2013-2014)', board_version(r(2013), r(2014))),
         ('Comm mode (100)', {0: 'Modbus', 1: 'UART'}.get(mode[0], mode[0]) if mode else '?'),
     ]
     if cfg:

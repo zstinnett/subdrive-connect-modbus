@@ -46,10 +46,10 @@ database gives no unit or scale, or one that can't be right, the notes say so in
 | 2008 | Output Current - Red | UI16 | R | 0 | ÷10 = A. |
 | 2009 | Output Current - Yellow | UI16 | R | 0 | ÷10 = A. |
 | 2010 | Output Current - Black | UI16 | R | 0 | ÷10 = A. |
-| 2011 | MCB Version Digits [0] | ASCII | R | 1285 | 0x0505 = 5.5. |
-| 2012 | MCB Version Digits [1] (high word) | ASCII | R | 19968 |  |
-| 2013 | DWB Version Digits [0] | ASCII | R | 1285 | 0x0505 = 5.5. |
-| 2014 | DWB Version Digits [1] (high word) | ASCII | R | 17920 |  |
+| 2011 | MCB version (power) | ASCII | R | 1285 | Major in low byte, minor in high byte. |
+| 2012 | MCB version (power) | ASCII | R | 19968 | Patch in low byte, optional board letter in high byte. Here `0x4E00` gives 0 and N. |
+| 2013 | DWB version (display) | ASCII | R | 1285 | Major in low byte, minor in high byte. |
+| 2014 | DWB version (display) | ASCII | R | 17920 | Patch in low byte, optional board letter in high byte. Here `0x4600` gives 0 and F. |
 | 2015 | Drive Status | Enum16 | R | 0 | 0 standby, 1 running, 2 fault. |
 | 2016 | Average Output Current | UI32 | R | 0 | ÷10 = A. |
 | 2017 | Avg out pwr | UI16 | R | 0 | **Watts.** FE's database gives no unit (about 2,100 at 60 Hz, 7.1 A per phase). |
@@ -65,6 +65,14 @@ database gives no unit or scale, or one that can't be right, the notes say so in
 | 2027 | Modbus Cut In Pressure | UI16 | **W** | 4000 | ÷100 = psi. FE names it the Modbus cut-in pressure; how it is used was not verified. |
 | 2028 | Proportional Gain | UI16 | **W** | 70 | PI proportional gain. |
 | 2029 | Integration Time | UI16 | **W** | 10 | ÷10 = s. |
+
+### Reading the board versions
+
+FE labels these fields ASCII. The version digits are packed numbers.
+The four example words decode to power `5.5.0.N` and display `5.5.0.F`.
+The byte order matters when the numbers differ. For example, `0x0705` means
+5.7. Some firmware omits the board letter. A zero high byte in the second
+word leaves the board ID unknown.
 
 ## Settings and motor nameplate (2030-2048)
 

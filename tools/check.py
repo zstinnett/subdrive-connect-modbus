@@ -29,6 +29,17 @@ for bad in ('0x05', '0x06', '0x0f', '0x10', ', 5,', ', 6,', ', 15,', ', 16,'):
     if bad in src.lower():
         fail.append('mbprobe: suspicious write function code %r' % bad)
 
+# Use unequal major and minor values to catch a byte swap hidden by 5.5.
+from mbprobe import board_version
+for first, second, expected in [
+    (0x0505, 0x4E00, '5.5.0.N'),
+    (0x0505, 0x4600, '5.5.0.F'),
+    (0x0705, 0x4500, '5.7.0.E'),
+    (0x0705, 0x0000, '5.7.0'),
+    (0x0705, 0x4F03, '5.7.3.O'),  # synthetic nonzero patch
+]:
+    if board_version(first, second) != expected:
+        fail.append('mbprobe: expected firmware %s' % expected)
 if fail:
     print('\n'.join(fail))
     sys.exit(1)
