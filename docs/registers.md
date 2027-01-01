@@ -1,7 +1,8 @@
 # Register map
 
-Every address below was read one at a time with function 03 from a SubDrive Connect on
-**firmware 5.5.0**. The names and data types come from the drive's own parameter database
+The main tables cover addresses read one at a time with function 03 from a SubDrive
+Connect on **firmware 5.5.0**. See the [offline 5.7.0 comparison](#stock-570-comparison-offline-only)
+for differences found in later firmware. The names and data types come from the drive's own parameter database
 (as FE's app uses it); the **scaling was checked against a live pump cycle**. Where FE's
 database gives no unit or scale, or one that can't be right, the notes say so in bold.
 
@@ -178,3 +179,45 @@ Sampled every 5 s while a tap was opened and closed (values already scaled):
 
 The on-time counters (2022, 2024) advanced 1 per second over the same window, the motor
 one only while running.
+
+## Stock 5.7.0 comparison (offline only)
+
+The observations below come from the E and F display applications in the
+original Franklin Electric 5.7.0 package, using static analysis and selected
+firmware routines run in an ARM emulator with synthetic inputs. The live
+5.5.0 results above still apply to the tested drive. No 5.7.0 hardware was
+tested. E and F are image IDs. A firmware version alone does not identify
+the display.
+
+| Holding registers | E display | F display |
+|---|---|---|
+| Main block | 2000-2048 | 2000-2080 |
+| 2031 | Separate field, default 6 in the test | Same field as 2030 |
+| 2035 | Same source as 2001 | Same source as 2001 |
+| 2046 / 2047 | Mirror maximum 2037 / minimum 2036 | Same as E |
+| 2017 / 2048 | Separate power sources | Both return the 2017 source |
+| 2079 / 2080 | Outside the map | Output frequency and phase A output voltage according to the diagnostic formatter |
+
+Keep the existing read sizes for unknown units. A request extending past the
+end of a supported block can fail as a whole. For a field comparison, the
+most useful observations would be 2035 versus 2001 during a ramp, 2046/2047
+versus 2037/2036, and whether the high words of the time counters advance.
+The 5.7.0 diagnostic formatter calls the source of 2001 “Demand”. The source
+of 2079 is separate. Its scaling still needs a live check.
+
+**Time counters (2022-2025).** With a simulated powered-time value of
+65,536, E returned low/high words `0, 1`, while F returned `0, 0`. The F
+getter also lost the upper word of motor time and the three stabilizer
+pairs at 2002-2007. If a unit behaves this way and counts seconds, a
+decrease after 18 h 12 min 16 s could be a rollover. Avoid treating a
+decrease alone as a power cycle or applying a correction to all versions.
+
+**Identifying a drive.** The 5.7.0 F routines omitted both board letters
+from 2011-2014 in emulation. For a report, the Power Board SW and Control
+Board SW fields from a USB diagnostic report can help identify the pair.
+Share only those fields and the relevant readings. A complete log can
+include the serial number and network name.
+
+See the [stock register map](https://github.com/mattmon/subdrive-connect-unleashed/blob/aae31f66288f2fedb16deee8c29264a0cd4ef78b/data/SubDrive-Modbus.csv)
+and [emulation results](https://github.com/mattmon/subdrive-connect-unleashed/blob/aae31f66288f2fedb16deee8c29264a0cd4ef78b/docs/verification.md).
+The comparison here uses only stock addresses.
