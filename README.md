@@ -15,7 +15,7 @@ scaling checked against a live pump cycle.
 
 ## Tested on
 
-- SubDrive Connect, **firmware 5.5.0** on both boards (registers 2011-2014 read `0x0505`).
+- SubDrive Connect, **firmware 5.5.0** on both boards (registers 2011 and 2013 read `0x0505`).
   This is older firmware; nothing here has been tested on later releases, and they may
   change the map. Reports from other versions are welcome.
 - A single drive (not a duplex alternator pair), induction motor, US 240 V supply.
